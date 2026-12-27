@@ -1,0 +1,17 @@
+{
+    "version": "0.3.1",
+    "description": "Structured kubernetes diff",
+    "homepage": "https://github.com/nhomble/skiff",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/nhomble/skiff/releases/download/v0.3.1/skiff-windows-amd64.exe#/skiff.exe",
+            "hash": "1e4776bb2f12005d45cfa99b23bbdd00d4288ce2445e7de3bdaad6ac683a35b0"
+        },
+        "arm64": {
+            "url": "https://github.com/nhomble/skiff/releases/download/v0.3.1/skiff-windows-arm64.exe#/skiff.exe",
+            "hash": "01755628da4955a48996a55a0857491b9ef3a04eb4dd32d7dafe3f145f702a83"
+        }
+    },
+    "bin": "skiff.exe"
+}

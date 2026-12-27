@@ -1,0 +1,13 @@
+{
+    "version": "0.1.1",
+    "description": "Music visualizer for the terminal",
+    "homepage": "https://github.com/nhomble/disco",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/nhomble/disco/releases/download/v0.1.1/disco-windows-amd64#/disco.exe",
+            "hash": "f3d1c4f90f7511618add65b39b48d8108da6f8c19ffc79530a7dfd1b1f7bd524"
+        }
+    },
+    "bin": "disco.exe"
+}

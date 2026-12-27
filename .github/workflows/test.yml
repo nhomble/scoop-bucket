@@ -1,0 +1,68 @@
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  bump-script:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover -s bump -v
+
+  # Re-bumping each manifest to its own version must change nothing. This fails
+  # if a hash does not match the file Scoop would download.
+  manifest-hashes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          for f in bucket/*.json; do
+            echo "== $f"
+            python3 bump/bump.py "$f" "v$(jq -r .version "$f")"
+          done
+          git diff --exit-code
+
+  install:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Scoop
+        shell: pwsh
+        run: |
+          iex "& {$(irm get.scoop.sh)} -RunAsAdmin"
+          "$HOME\scoop\shims" | Out-File -Append -Encoding utf8 $env:GITHUB_PATH
+      - name: Install every manifest
+        shell: pwsh
+        run: |
+          foreach ($f in Get-ChildItem bucket\*.json) {
+            scoop install $f.FullName
+            if (-not (Test-Path "$HOME\scoop\apps\$($f.BaseName)\current\manifest.json")) {
+              throw "$($f.BaseName) did not install"
+            }
+          }
+      - name: Run the command line tools
+        shell: pwsh
+        run: |
+          foreach ($tool in 'skiff', 'fmq', 'disco') {
+            $out = & $tool --help 2>&1 | Out-String
+            if ($out -notmatch $tool) { throw "unexpected output from ${tool}: $out" }
+          }
+          exit 0
+
+  action:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./bump
+        with:
+          manifest: fmq
+          tag: v0.2.1
+          token: ${{ github.token }}
+          dry-run: "true"

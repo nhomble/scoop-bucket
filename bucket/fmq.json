@@ -1,0 +1,13 @@
+{
+    "version": "0.2.2",
+    "description": "jq for markdown frontmatter",
+    "homepage": "https://github.com/nhomble/fmq",
+    "license": "MIT",
+    "architecture": {
+        "64bit": {
+            "url": "https://github.com/nhomble/fmq/releases/download/v0.2.2/fmq-x86_64-pc-windows-msvc.zip",
+            "hash": "9a55bf8d7764affa8c3a359c3d75b691ff57ac4aca75cc972d84f9bc99014c9c"
+        }
+    },
+    "bin": "fmq.exe"
+}

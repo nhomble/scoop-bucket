@@ -1,0 +1,64 @@
+name: Bump Scoop manifest
+description: Point a manifest in nhomble/scoop-bucket at a new release and open a PR
+
+inputs:
+  manifest:
+    description: Manifest name, without .json
+    required: true
+  tag:
+    description: Release tag, e.g. v0.3.0. Its assets must already be uploaded.
+    required: true
+  token:
+    description: Token with contents and pull request write access to the bucket
+    required: true
+  dry-run:
+    description: Set to "true" to show the change without pushing or opening a PR
+    default: "false"
+
+runs:
+  using: composite
+  steps:
+    - name: Checkout bucket
+      uses: actions/checkout@v4
+      with:
+        repository: nhomble/scoop-bucket
+        ref: main
+        token: ${{ inputs.token }}
+        path: .scoop-bucket
+
+    - name: Update manifest
+      shell: bash
+      working-directory: .scoop-bucket
+      env:
+        MANIFEST: ${{ inputs.manifest }}
+        TAG: ${{ inputs.tag }}
+      run: |
+        [[ "$MANIFEST" =~ ^[a-z0-9][a-z0-9_-]*$ ]] \
+          || { echo "::error::invalid manifest name: $MANIFEST"; exit 1; }
+        python3 "$GITHUB_ACTION_PATH/bump.py" "bucket/$MANIFEST.json" "$TAG"
+        git diff
+
+    - name: Open PR
+      if: inputs.dry-run != 'true'
+      shell: bash
+      working-directory: .scoop-bucket
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        MANIFEST: ${{ inputs.manifest }}
+        TAG: ${{ inputs.tag }}
+      run: |
+        if git diff --quiet; then
+          echo "$MANIFEST is already up to date"
+          exit 0
+        fi
+        title="$MANIFEST ${TAG#v}"
+        branch="bump/$MANIFEST-${TAG#v}"
+        git config user.name "github-actions[bot]"
+        git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+        git checkout -b "$branch"
+        git commit -m "$title" -- "bucket/$MANIFEST.json"
+        # The branch belongs to this action; a re-run replaces its own commit.
+        git push --force origin "$branch"
+        if [ -z "$(gh pr list --head "$branch" --state open --json number --jq '.[].number')" ]; then
+          gh pr create --base main --head "$branch" --title "$title" --body "Automated bump for $title."
+        fi

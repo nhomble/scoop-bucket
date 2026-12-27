@@ -1,0 +1,15 @@
+{
+    "version": "0.2.0",
+    "description": "Tray app that shows your WSL2 distros and opens a terminal in any of them",
+    "homepage": "https://github.com/nhomble/wsl-tray",
+    "license": "Unknown",
+    "url": "https://github.com/nhomble/wsl-tray/releases/download/v0.2.0/WslTray.exe",
+    "hash": "5a1d8aced43e66c3a781d06327c576293577b637ff289d25319bd5ea745a7bbb",
+    "bin": "WslTray.exe",
+    "shortcuts": [
+        [
+            "WslTray.exe",
+            "WslTray"
+        ]
+    ]
+}
