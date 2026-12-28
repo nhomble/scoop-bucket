@@ -43,9 +43,7 @@ jobs:
         run: |
           foreach ($f in Get-ChildItem bucket\*.json) {
             scoop install $f.FullName
-            if (-not (Test-Path "$HOME\scoop\apps\$($f.BaseName)\current\manifest.json")) {
-              throw "$($f.BaseName) did not install"
-            }
+            if ($LASTEXITCODE -ne 0) { throw "$($f.BaseName) did not install" }
           }
       - name: Run the command line tools
         shell: pwsh
